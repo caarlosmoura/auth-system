@@ -9,3 +9,4 @@ dist/
 .env
 *.db
 *.log
+.dotnet-cli/
