@@ -11,12 +11,21 @@ namespace AuthService.Infrastructure;
 
 public static class DependencyInjection
 {
+    private const string DefaultAuthDbConnectionString =
+        "Server=(localdb)\\MSSQLLocalDB;Database=AuthSystemDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 
+        var connectionString = configuration.GetConnectionString("AuthDb");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString = DefaultAuthDbConnectionString;
+        }
+
         services.AddDbContext<AuthDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("AuthDb")));
+            options.UseSqlServer(connectionString));
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshSessionRepository, RefreshSessionRepository>();
